@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#1C3D2E"/>
+<title>lótus</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --F:#1C3D2E;--FN:#2D5C3F;--MS:#4A7C59;--SG:#7BAE8A;--MI:#B8D4BF;--CR:#FAF6F0;
+  --PD:#C4527A;--PM:#E08CAA;--PS:#EDB8CA;--PB:#F7DDE7;
+  --LG:#D4956A;--LW:#EBC49F;--BK:#5C3D2A;--IK:#1E2820;
+  --radius:12px;
+}
+html,body{height:100%;background:var(--CR);font-family:'Inter','Helvetica Neue',sans-serif;color:var(--IK);overflow:hidden;}
+#app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:var(--CR);position:relative;overflow:hidden;}
+#screen{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:70px;-webkit-overflow-scrolling:touch;}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--CR);border-top:0.5px solid var(--PS);display:flex;align-items:center;padding:7px 4px env(safe-area-inset-bottom,8px);z-index:50;}
+.nav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;}
+.nav-btn i{font-size:20px;color:var(--SG);}
+.nav-btn span{font-size:9px;color:var(--SG);}
+.nav-btn.active i,.nav-btn.active span{color:var(--PD);}
+.nav-btn.active span{font-weight:500;}
+#nav-divider{width:0.5px;height:24px;background:var(--PS);flex-shrink:0;margin:0 4px;}
+#chat-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 6px;flex-shrink:0;}
+#chat-btn .chat-circle{width:34px;height:34px;border-radius:50%;background:var(--F);display:flex;align-items:center;justify-content:center;}
+#chat-btn span{font-size:9px;color:var(--SG);}
+#profile-btn{width:28px;height:28px;border-radius:50%;background:var(--PB);border:1px solid var(--PS);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin:0 5px 0 2px;font-size:10px;font-weight:600;color:var(--PD);}
+
+/* overlay */
+#overlay{position:fixed;inset:0;max-width:430px;left:50%;transform:translateX(-50%);background:var(--CR);z-index:100;display:flex;flex-direction:column;display:none;}
+#overlay.open{display:flex;}
+.overlay-header{background:var(--F);padding:14px 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.overlay-close{background:rgba(255,255,255,0.12);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--MI);font-size:16px;}
+.overlay-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+
+/* common */
+.screen-header{background:var(--F);padding:13px 16px 12px;}
+.screen-title{font-family:Georgia,serif;font-size:18px;color:var(--CR);margin:0 0 2px;}
+.screen-sub{font-size:12px;color:var(--MI);margin:0;}
+.sec-head{font-size:10px;color:var(--SG);text-transform:uppercase;letter-spacing:0.07em;font-weight:500;margin:13px 16px 6px;display:block;}
+.card{background:var(--CR);border-radius:var(--radius);border:0.5px solid #EEE5DE;margin:0 14px 10px;overflow:hidden;}
+.card-inner{padding:12px 14px;}
+.ring-wrap{padding:14px 16px 0;display:flex;justify-content:center;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 0;}
+.stat-box{background:#F5F0EB;border-radius:10px;padding:9px 12px;}
+.stat-label{font-size:11px;color:var(--SG);margin:0 0 2px;}
+.stat-val{font-size:13px;font-weight:500;color:var(--IK);margin:0;}
+.phase-pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:500;}
+.btn-primary{background:var(--F);color:var(--CR);border:none;border-radius:99px;padding:10px 20px;font-size:13px;cursor:pointer;font-family:Georgia,serif;width:100%;}
+.btn-sm{background:var(--PB);color:var(--PD);border:0.5px solid var(--PS);border-radius:99px;padding:4px 11px;font-size:11px;cursor:pointer;}
+.btn-green{background:var(--FN);color:var(--CR);border:none;border-radius:8px;padding:7px 12px;font-size:12px;cursor:pointer;}
+.row-item{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:0.5px solid #EEE5DE;}
+.check-circle{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--PS);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all 0.2s;}
+.check-circle.done{background:var(--MS);border-color:var(--MS);}
+.check-circle.done::after{content:'';display:block;width:6px;height:10px;border:2px solid white;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-2px);}
+.chip{display:inline-block;font-size:12px;padding:5px 11px;border-radius:99px;cursor:pointer;border:0.5px solid #D9CECA;background:var(--CR);color:var(--SG);transition:all 0.15s;}
+.chip.active{background:var(--PB);border-color:var(--PM);color:var(--PD);}
+.tab-bar{display:flex;border-bottom:0.5px solid #EEE5DE;}
+.tab{flex:1;background:none;border:none;border-bottom:2px solid transparent;padding:10px;font-size:12px;color:var(--SG);cursor:pointer;}
+.tab.active{border-bottom-color:var(--PD);color:var(--PD);font-weight:500;}
+.insight-card{margin:0 16px 12px;border-radius:var(--radius);padding:12px 14px;}
+.ai-btn{width:100%;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--radius);border:0.5px solid var(--PS);background:var(--PB);cursor:pointer;text-align:left;margin:0 0 12px;}
+.ai-response{border-radius:0 0 var(--radius) var(--radius);border:0.5px solid var(--PS);border-top:none;padding:4px 14px 13px;background:var(--PB);margin:-12px 0 12px;font-size:12px;color:var(--PD);line-height:1.7;}
+input[type=text],input[type=number],input[type=date],input[type=time],textarea{font-family:inherit;font-size:13px;padding:9px 11px;border-radius:10px;border:0.5px solid var(--PS);background:var(--CR);color:var(--IK);outline:none;width:100%;}
+textarea{resize:none;line-height:1.6;}
+.glass-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 10px;}
+.glass-btn{background:none;border:none;cursor:pointer;padding:3px;display:flex;justify-content:center;}
+.bar-track{height:7px;background:#EEE5DE;border-radius:99px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:99px;transition:width 0.4s;}
+.explore-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:13px;}
+.explore-card{background:var(--CR);border-radius:14px;border:0.5px solid #EEE5DE;padding:14px 13px;cursor:pointer;}
+.explore-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:9px;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:10px 10px 0;}
+.cal-day{aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;font-size:11px;font-weight:400;}
+.cal-day.selected{outline:2px solid currentColor;outline-offset:1px;}
+.cal-day.today{font-weight:600;}
+.cal-dot{width:4px;height:4px;border-radius:50%;}
+.period-dot{width:8px;height:8px;border-radius:50%;background:var(--PD);border:1.5px solid #fff;}
+.toggle{width:40px;height:22px;border-radius:99px;background:#D3D1C7;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0;border:none;}
+.toggle.on{background:var(--MS);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:white;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.15);}
+.toggle.on::after{left:20px;}
+.mood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 16px 13px;}
+.mood-card{border-radius:11px;padding:9px 6px;text-align:center;cursor:pointer;border:1.5px solid transparent;}
+.mood-dot{width:28px;height:28px;border-radius:50%;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;}
+.intensity-dots{display:flex;gap:4px;flex-wrap:wrap;}
+.int-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.15s;background:#EEE5DE;color:#B4A09A;}
+.int-dot.active{background:#F4C0D1;color:#72243E;}
+.chat-msg{display:flex;gap:8px;margin-bottom:10px;}
+.chat-msg.user{justify-content:flex-end;}
+.bubble{max-width:80%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.7;}
+.bubble.ai{background:var(--CR);border:0.5px solid #EEE5DE;border-radius:16px 16px 16px 4px;color:var(--IK);}
+.bubble.user{background:var(--F);border-radius:16px 16px 4px 16px;color:var(--CR);}
+.typing{display:flex;gap:5px;padding:12px 13px;}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--PM);animation:typing 1.2s ease-in-out infinite;}
+.typing span:nth-child(2){animation-delay:0.2s;}
+.typing span:nth-child(3){animation-delay:0.4s;}
+@keyframes typing{0%,100%{opacity:0.3;transform:scale(0.8);}50%{opacity:1;transform:scale(1);}}
+.lotus-svg{display:inline-block;}
+.period-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;border-radius:99px;font-size:13px;font-family:Georgia,serif;cursor:pointer;border:none;margin-bottom:6px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen"></div>
+  <nav id="nav">
+    <button class="nav-btn active" data-screen="home" onclick="goTo('home')">
+      <span style="font-size:18px;">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-btn" data-screen="explore" onclick="goTo('explore')">
+      <span style="font-size:18px;">🔆</span><span>Explore</span>
+    </button>
+    <div id="nav-divider"></div>
+    <button id="chat-btn" onclick="openChat()">
+      <div class="chat-circle">
+        <svg width="18" height="18" viewBox="0 0 28 28" fill="none">
+          <path d="M14 8 Q10 13 10 19 Q12 17 14 18 Q16 17 18 19 Q18 13 14 8Z" fill="#C4527A"/>
+          <path d="M14 10 Q7 14 6 22 Q10 19 14 20 Q18 19 22 22 Q21 14 14 10Z" fill="#E08CAA" opacity="0.85"/>
+          <ellipse cx="14" cy="20" rx="3.5" ry="2" fill="#D4956A"/>
+        </svg>
+      </div>
+      <span>Ask</span>
+    </button>
+    <div id="nav-divider"></div>
+    <button class="nav-btn" data-screen="calendar" onclick="goTo('calendar')">
+      <span style="font-size:18px;">📅</span><span>Calendar</span>
+    </button>
+    <button class="nav-btn" data-screen="me" onclick="goTo('me')">
+      <span style="font-size:18px;">📊</span><span>Me</span>
+    </button>
+    <button id="profile-btn" onclick="goTo('profile')">me</button>
+  </nav>
+</div>
+
+<div id="overlay">
+  <div class="overlay-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+        <path d="M14 8 Q10 13 10 19 Q12 17 14 18 Q16 17 18 19 Q18 13 14 8Z" fill="#C4527A"/>
+        <path d="M14 10 Q7 14 6 22 Q10 19 14 20 Q18 19 22 22 Q21 14 14 10Z" fill="#E08CAA" opacity="0.85"/>
+        <ellipse cx="14" cy="20" rx="3.5" ry="2" fill="#D4956A"/>
+      </svg>
+      <div>
+        <p style="font-family:Georgia,serif;font-size:16px;color:#FAF6F0;margin:0;">lótus</p>
+        <p style="font-size:11px;color:#B8D4BF;margin:0;">your holistic companion</p>
+      </div>
+    </div>
+    <button class="overlay-close" onclick="closeChat()"><span style="font-size:16px;line-height:1;display:inline-block;">✕</span></button>
+  </div>
+  <div id="phase-strip" style="background:#2D5C3F;padding:7px 16px;font-size:11px;color:#B8D4BF;display:flex;align-items:center;gap:8px;flex-shrink:0;">
+    <span id="phase-strip-text">Follicular phase · Rising energy</span>
+  </div>
+  <div id="chat-messages" class="overlay-body" style="padding:13px 13px 0;display:flex;flex-direction:column;"></div>
+  <div style="padding:7px 12px 10px;border-top:0.5px solid #EEE5DE;background:var(--CR);flex-shrink:0;">
+    <div id="sugg-row" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none;"></div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <input type="text" id="chat-input" placeholder="Ask anything..." style="flex:1;border-radius:99px;" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button onclick="sendChat()" style="width:38px;height:38px;border-radius:50%;background:var(--FN);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <span style="font-size:15px;line-height:1;display:inline-block;">➤</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const PHASES={
+  menstrual:{label:"Menstrual",days:"Days 1-5",color:"#C4527A",bg:"#FDF0F4",border:"#EDB8CA",energy:"Low",text:"Rest. Nourish. Be gentle with yourself.",workout:"Stretching, rest walks, yin yoga",calBonus:0,foods:["Iron-rich greens","Dark chocolate","Lentils","Warming soups","Ginger tea"],foodNote:"Iron levels dip. Focus on warm, replenishing foods.",moveNote:"Light movement only — a slow walk or gentle yoga.",cycleNote:"Your inner winter. Honour the need to slow down.",pcosTip:"Avoid high-GI foods — blood sugar swings worsen cramps with PCOS."},
+  follicular:{label:"Follicular",days:"Days 6-13",color:"#4A7C59",bg:"#EEF5F1",border:"#7BAE8A",energy:"Rising",text:"Energy is rising. A great week to move, create, and shine.",workout:"Strength training, cardio, try something new",calBonus:0,foods:["Fermented foods","Eggs & protein","Cruciferous veg","Seeds","Fresh salads"],foodNote:"Estrogen is building. Light, fresh foods support your rising energy.",moveNote:"Your strongest week. Lift heavier, run faster.",cycleNote:"Your inner spring. Ideas flow, energy builds.",pcosTip:"Focus on low-GI carbs and protein to support insulin sensitivity."},
+  ovulation:{label:"Ovulation",days:"Days 14-16",color:"#D4956A",bg:"#FDF6EF",border:"#EBC49F",energy:"Peak",text:"Peak energy. You are radiant — lean into it.",workout:"High intensity, group classes, dance",calBonus:100,foods:["Anti-inflammatory foods","Colourful veg","Salmon","Berries","Light grains"],foodNote:"Metabolic peak. +100 kcal. Anti-inflammatory colourful foods.",moveNote:"Peak power week. Perfect for intense workouts.",cycleNote:"Your inner summer. You are magnetic and radiant.",pcosTip:"Omega-3s reduce elevated androgens — prioritise salmon, walnuts."},
+  luteal:{label:"Luteal",days:"Days 17-28",color:"#5C3D2A",bg:"#FAF3EE",border:"#EBC49F",energy:"Falling",text:"Turn inward. Honour your need for quiet and comfort.",workout:"Pilates, yoga, walks in nature",calBonus:200,foods:["Complex carbs","Magnesium-rich foods","Root vegetables","Chamomile tea","Warm meals"],foodNote:"Cravings are hormonal. +200 kcal. Magnesium and complex carbs.",moveNote:"Lower intensity now. Pilates, yoga, gentle walks.",cycleNote:"Your inner autumn. Energy turns inward. Time for reflection.",pcosTip:"Magnesium reduces PCOS-related anxiety and insulin resistance."},
+};
+const EMOTIONS=[
+  {id:"calm",label:"Calm",icon:"ti-heart",bg:"#FDF0F4",color:"#C4527A",dot:"#F4C0D1"},
+  {id:"happy",label:"Happy",icon:"ti-sun",bg:"#FDF6EF",color:"#5C3D2A",dot:"#FAC775"},
+  {id:"energised",label:"Energised",icon:"ti-bolt",bg:"#EEF5F1",color:"#4A7C59",dot:"#9FE1CB"},
+  {id:"tired",label:"Tired",icon:"ti-moon",bg:"#EEEDFE",color:"#3C3489",dot:"#CECBF6"},
+  {id:"anxious",label:"Anxious",icon:"ti-cloud",bg:"#FCEBEB",color:"#501313",dot:"#F7C1C1"},
+  {id:"sad",label:"Sad",icon:"ti-droplet",bg:"#F5EEE8",color:"#2C2C2A",dot:"#D3D1C7"},
+  {id:"frustrated",label:"Frustrated",icon:"ti-flame",bg:"#FAECE7",color:"#4A1B0C",dot:"#F5C4B3"},
+  {id:"proud",label:"Proud",icon:"ti-star",bg:"#E6F1FB",color:"#042C53",dot:"#B5D4F4"},
+  {id:"grateful",label:"Grateful",icon:"ti-leaf",bg:"#EAF3DE",color:"#173404",dot:"#C0DD97"},
+];
+const LEARN=[
+  {title:"Why your cycle affects your skin",body:"Estrogen peaks around ovulation, giving you that glow. In the luteal phase, progesterone triggers more oil — breakouts appear 7–10 days before your period. Your routine isn't failing you, your hormones are cycling.",tag:"Cycle & skin"},
+  {title:"The insulin-mood connection",body:"Up to 70% of women with PCOS have insulin resistance. When cells can't use insulin effectively, glucose builds up instead of fuelling your brain — causing fatigue and mood crashes. A low-GI breakfast is one of your most powerful mood tools.",tag:"PCOS & mood"},
+  {title:"Why consistency beats intensity",body:"The insulin-sensitising effects of exercise fade after just 3 days. A 20-minute walk every day does more than one intense gym session per week. Movement is medicine — but only when consistent.",tag:"Movement"},
+  {title:"Magnesium and PCOS anxiety",body:"Women with PCOS have lower magnesium levels, contributing to anxiety and insulin resistance. Dark chocolate, pumpkin seeds, and leafy greens are your allies.",tag:"Nutrition"},
+  {title:"The power of sleep timing",body:"Irregular sleep timing worsens insulin resistance in PCOS specifically. A consistent bedtime, even on weekends, is one of the most underrated wellness habits.",tag:"Sleep"},
+  {title:"Follicular phase and your brain",body:"Rising estrogen increases dopamine and serotonin — which is why you feel more creative and motivated. Best time to schedule important meetings or start new projects.",tag:"Cycle"},
+  {title:"The ABC model",body:"In CBT, the Activating event doesn't cause your emotion directly — your Belief about it does. Two people experience the same stressful email and feel completely differently based on what they tell themselves.",tag:"Mental health"},
+];
+const QUOTES=[
+  {t:"She is water. Soft enough to offer life, tough enough to drown what threatens it.",a:"Rupi Kaur"},
+  {t:"You are allowed to be both a masterpiece and a work in progress simultaneously.",a:"Sophia Bush"},
+  {t:"Like a lotus flower, we too have the ability to rise from the mud and bloom.",a:"Ancient wisdom"},
+  {t:"Nourishing yourself in a way that helps you blossom is attainable and necessary.",a:"Meryl Streep"},
+  {t:"The most powerful thing you can do is take care of yourself.",a:"Unknown"},
+  {t:"Rest is not idleness. It is the breath between the notes.",a:"Unknown"},
+  {t:"Your body is not an obstacle. It is your home.",a:"Unknown"},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state={
+  phase:"follicular",cycleDay:1,
+  meals:{breakfast:null,lunch:null,dinner:null},
+  water:0,supplementsDone:false,workoutDone:false,stepsDone:false,
+  amSkincareDone:false,pmSkincareDone:false,meditationDone:false,
+  articleRead:false,morningMoodDone:false,eveningMoodDone:false,
+  symptomsDone:false,sleepLogged:false,
+  gratitude:"",morningEmotion:"",eveningEmotion:"",
+  abcA:"",abcB:"",abcC:"",abcIntensity:5,abcBody:"",
+  symptoms:[],skinNote:"",
+  weightLog:[],sleepLog:[],meditationLog:[],appointments:[],
+  periodLog:[],
+  bedtime:"",waketime:"",
+  lastReset:"",
+};
+let profile={
+  name:"",height:"",weight:"",idealWeight:"",
+  birthday:"",namesday:"",pcos:false,
+  workoutDays:[1,3,5],
+  skincareAM:["Gentle cleanser","Vitamin C serum","Moisturiser","SPF 50"],
+  skincarePM:["Oil cleanser","Foam cleanser","Toner","Retinol serum","Night cream"],
+  supplements:["Inositol","Omega-3","Magnesium","Vitamin D"],
+  skinAMDone:[],skinPMDone:[],
+};
+let currentScreen="home";
+let chatHistory=[];
+
+// ── STORAGE ───────────────────────────────────────────────────────────────────
+function todayKey(){const n=new Date();return`${n.getFullYear()}-${n.getMonth()}-${n.getDate()}`;}
+function save(){
+  try{
+    localStorage.setItem("lotus_state",JSON.stringify(state));
+    localStorage.setItem("lotus_profile",JSON.stringify(profile));
+  }catch(e){}
+}
+function load(){
+  try{
+    const APP_VERSION="v1.0.0-20250609";
+    if(localStorage.getItem("lotus_version")!==APP_VERSION){
+      localStorage.clear();
+      localStorage.setItem("lotus_version",APP_VERSION);
+    }
+    const s=localStorage.getItem("lotus_state");
+    const p=localStorage.getItem("lotus_profile");
+    if(s){
+      const saved=JSON.parse(s);
+      const key=todayKey();
+      if(saved.lastReset!==key){
+        state={...state,meals:{breakfast:null,lunch:null,dinner:null},water:0,
+          supplementsDone:false,workoutDone:false,stepsDone:false,
+          amSkincareDone:false,pmSkincareDone:false,meditationDone:false,
+          articleRead:false,morningMoodDone:false,eveningMoodDone:false,
+          symptomsDone:false,sleepLogged:false,
+          gratitude:"",morningEmotion:"",eveningEmotion:"",
+          abcA:"",abcB:"",abcC:"",abcIntensity:5,abcBody:"",symptoms:[],skinNote:"",
+          lastReset:key,
+          weightLog:saved.weightLog||[],sleepLog:saved.sleepLog||[],
+          meditationLog:saved.meditationLog||[],appointments:saved.appointments||[],
+          periodLog:saved.periodLog||[],
+          phase:saved.phase||"follicular",cycleDay:saved.cycleDay||8,
+        };
+      } else {
+        state={...state,...saved};
+      }
+    } else {state.lastReset=todayKey();}
+    if(p) profile={...profile,...JSON.parse(p)};
+  }catch(e){}
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function phaseForDay(d){if(!d||d<1)return"follicular";if(d<=5)return"menstrual";if(d<=13)return"follicular";if(d<=16)return"ovulation";return"luteal";}
+function ph(){return PHASES[state.phase];}
+function getAge(){if(!profile.birthday)return null;const b=new Date(profile.birthday),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a;}
+function bmr(){const h=parseFloat(profile.height)||0,w=parseFloat(profile.weight)||0,a=getAge();return(h&&w&&a)?Math.round(10*w+6.25*h-5*a-161):null;}
+function goal(){const b=bmr();return b?Math.round(b*1.375)+ph().calBonus:1750+ph().calBonus;}
+function totalEaten(){return(state.meals.breakfast?.kcal||0)+(state.meals.lunch?.kcal||0)+(state.meals.dinner?.kcal||0);}
+function ring(pct,size,sw,color,bgColor){
+  const r=(size-sw)/2,c=2*Math.PI*r,off=c*(1-Math.min(pct,100)/100);
+  return`<svg width="${size}" height="${size}" style="display:block;"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${bgColor}" stroke-width="${sw}"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 ${size/2} ${size/2})"/></svg>`;
+}
+function bar(pct,color,bg="#EEE5DE",h=7){return`<div class="bar-track" style="height:${h}px;background:${bg};"><div class="bar-fill" style="width:${Math.min(pct,100)}%;background:${color};height:100%;"></div></div>`;}
+function lotus(size=22,c1="#C4527A",c2="#E08CAA"){return`<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none"><path d="M14 8 Q10 13 10 19 Q12 17 14 18 Q16 17 18 19 Q18 13 14 8Z" fill="${c1}"/><path d="M14 10 Q7 14 6 22 Q10 19 14 20 Q18 19 22 22 Q21 14 14 10Z" fill="${c2}" opacity="0.85"/><path d="M14 12 Q5 15 4 24 Q9 21 14 22 Q19 21 24 24 Q23 15 14 12Z" fill="#EDB8CA" opacity="0.6"/><ellipse cx="14" cy="20" rx="3.5" ry="2" fill="#D4956A"/><ellipse cx="14" cy="19" rx="2" ry="1.5" fill="#EBC49F"/></svg>`;}
+function formatDate(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"long"});}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function goTo(screen){
+  currentScreen=screen;
+  document.querySelectorAll(".nav-btn").forEach(b=>{b.classList.toggle("active",b.dataset.screen===screen);});
+  document.getElementById("screen").innerHTML=screens[screen]?.()|| "<p style='padding:20px'>Coming soon</p>";
+  document.getElementById("screen").scrollTop=0;
+  updateProfileBtn();
+}
+function updateProfileBtn(){
+  const btn=document.getElementById("profile-btn");
+  const init=profile.name?profile.name.trim().split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2):"me";
+  btn.textContent=init;
+}
+
+// ── SCREENS ───────────────────────────────────────────────────────────────────
+const screens={
+
+home:()=>{
+  const now=new Date();
+  const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const q=QUOTES[now.getDay()%QUOTES.length];
+  const art=LEARN[now.getDate()%LEARN.length];
+  const isWD=profile.workoutDays.includes(now.getDay());
+  const p=ph();
+  const tasks=[
+    {id:"morningMood",label:"Morning gratitude",sec:"morning",done:state.morningMoodDone,cat:"Mood",cb:"#EEEDFE",cc:"#534AB7"},
+    {id:"amSkin",label:"AM skincare",sec:"morning",done:state.amSkincareDone,cat:"Skin",cb:"#F7DDE7",cc:"#C4527A"},
+    {id:"breakfast",label:"Log breakfast",sec:"morning",done:!!state.meals.breakfast,cat:"Nourish",cb:"#FDF6EF",cc:"#5C3D2A"},
+    {id:"supplements",label:"Take supplements",sec:"morning",done:state.supplementsDone,cat:"Nourish",cb:"#FDF6EF",cc:"#5C3D2A"},
+    {id:"article",label:"Read today's article",sec:"morning",done:state.articleRead,cat:"Learn",cb:"#FDF6EF",cc:"#D4956A"},
+    {id:"water",label:"Hit water goal (8 glasses)",sec:"day",done:state.water>=8,cat:"Hydration",cb:"#E6F1FB",cc:"#185FA5"},
+    {id:"lunch",label:"Log lunch",sec:"day",done:!!state.meals.lunch,cat:"Nourish",cb:"#FDF6EF",cc:"#5C3D2A"},
+    ...(isWD?[{id:"workout",label:"Log workout",sec:"day",done:state.workoutDone,cat:"Move",cb:"#EEF5F1",cc:"#4A7C59"}]:[]),
+    {id:"steps",label:"10,000 steps",sec:"day",done:state.stepsDone,cat:"Move",cb:"#EEF5F1",cc:"#4A7C59"},
+    {id:"meditate",label:"Meditate",sec:"day",done:state.meditationDone,cat:"Mind",cb:"#EEF5F1",cc:"#2D5C3F"},
+    {id:"dinner",label:"Log dinner",sec:"evening",done:!!state.meals.dinner,cat:"Nourish",cb:"#FDF6EF",cc:"#5C3D2A"},
+    {id:"pmSkin",label:"PM skincare",sec:"evening",done:state.pmSkincareDone,cat:"Skin",cb:"#F7DDE7",cc:"#C4527A"},
+    {id:"eveningMood",label:"Evening mood check",sec:"evening",done:state.eveningMoodDone,cat:"Mood",cb:"#EEEDFE",cc:"#534AB7"},
+    {id:"symptoms",label:"Log symptoms",sec:"evening",done:state.symptomsDone,cat:"Cycle",cb:"#F7DDE7",cc:"#C4527A"},
+    {id:"sleep",label:"Log sleep",sec:"evening",done:state.sleepLogged,cat:"Sleep",cb:"#E6F1FB",cc:"#185FA5"},
+  ];
+  const done=tasks.filter(t=>t.done).length;
+  const pct=Math.round((done/tasks.length)*100);
+  const secs=["morning","day","evening"];
+  const secL={morning:"Morning",day:"Through the day",evening:"Evening"};
+  const manual=["steps","workout"];
+  let html=`
+  <div style="background:#1C3D2E;padding:11px 16px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:8px;">${lotus(18)}<span style="font-family:Georgia,serif;font-size:17px;color:#FAF6F0;">lótus</span><span style="font-size:11px;color:#B8D4BF;margin-left:2px;">${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}</span></div>
+    <span class="phase-pill" style="background:${p.bg};color:${p.color};border:0.5px solid ${p.border};">${p.label} · ${state.cycleDay}</span>
+  </div>
+  <div style="padding:11px 16px 0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:13px;font-family:Georgia,serif;color:#5C3D2A;">Today's rituals</span>
+      <span style="font-size:13px;color:${pct===100?'#4A7C59':'#C4527A'};font-weight:500;">${done}/${tasks.length}</span>
+    </div>
+    ${bar(pct,pct===100?'#4A7C59':'#C4527A')}
+  </div>`;
+  secs.forEach(sec=>{
+    const st=tasks.filter(t=>t.sec===sec);
+    html+=`<span class="sec-head">${secL[sec]}</span>`;
+    st.forEach(task=>{
+      const isManual=manual.includes(task.id);
+      html+=`<div class="row-item" style="cursor:${isManual?'pointer':'default'};background:${task.done?'#FAFAF8':'#FAF6F0'};" onclick="${isManual?`toggleTask('${task.id}')`:''}"">
+        <div class="check-circle ${task.done?'done':''}" onclick="${!isManual?`noop()`:''}" ></div>
+        <span style="font-size:13px;color:${task.done?'#7BAE8A':'#1E2820'};text-decoration:${task.done?'line-through':'none'};flex:1;">${task.label}</span>
+        <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:${task.cb};color:${task.cc};font-weight:500;flex-shrink:0;">${task.cat}</span>
+      </div>`;
+    });
+  });
+  html+=`
+  <div style="margin:13px 16px 0;background:#1C3D2E;border-radius:12px;padding:12px 15px;">
+    <p style="font-size:12px;color:#B8D4BF;margin:0 0 4px;line-height:1.7;font-style:italic;">"${q.t}"</p>
+    <p style="font-size:11px;color:#7BAE8A;margin:0;">— ${q.a}</p>
+  </div>
+  <div style="margin:9px 16px 0;background:${p.bg};border-radius:10px;padding:10px 13px;border:0.5px solid ${p.border};">
+    <p style="font-size:11px;font-weight:500;color:${p.color};margin:0 0 2px;">${p.label} · ${p.energy} energy</p>
+    <p style="font-size:12px;color:${p.color};opacity:0.85;margin:0;line-height:1.5;">${p.text}</p>
+  </div>
+  <div style="margin:9px 16px 0;background:#FAF6F0;border-radius:12px;padding:12px 15px;border:0.5px solid #EEE5DE;cursor:pointer;" onclick="markArticleRead()">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;">
+      <span style="font-size:14px;line-height:1;display:inline-block;">📖</span>
+      <span style="font-size:10px;color:#D4956A;font-weight:500;text-transform:uppercase;letter-spacing:0.06em;">Today's read · ${art.tag}</span>
+      ${state.articleRead?'<span style="font-size:12px;line-height:1;display:inline-block;">✓</span>':''}
+    </div>
+    <p style="font-family:Georgia,serif;font-size:13px;color:#1E2820;margin:0 0 5px;">${art.title}</p>
+    <p style="font-size:12px;color:#7BAE8A;margin:0;line-height:1.6;">${art.body}</p>
+  </div>
+  <div style="height:16px;"></div>`;
+  return html;
+},
+
+explore:()=>{
+  const secs=[
+    {id:"cycle",icon:"🌸",label:"Cycle",sub:"Phases · PCOS · symptoms",bg:"#FDF0F4",color:"#C4527A"},
+    {id:"nourish",icon:"🥗",label:"Nourish",sub:"Meals · water · supplements",bg:"#FDF6EF",color:"#D4956A"},
+    {id:"move",icon:"🏃‍♀️",label:"Move",sub:"Steps · workouts",bg:"#EEF5F1",color:"#4A7C59"},
+    {id:"skincare",icon:"✨",label:"Skincare",sub:"AM · PM · editable",bg:"#F7DDE7",color:"#C4527A"},
+    {id:"mood",icon:"🌿",label:"Mood",sub:"ABC · gratitude",bg:"#EEEDFE",color:"#534AB7"},
+    {id:"sleep",icon:"🌙",label:"Sleep",sub:"Log · chart · trends",bg:"#E6F1FB",color:"#185FA5"},
+    {id:"meditation",icon:"🧘‍♀️",label:"Meditation",sub:"Timer · breathing",bg:"#EEF5F1",color:"#2D5C3F"},
+  ];
+  return`<div class="screen-header"><p class="screen-title">Explore</p><p class="screen-sub">Your wellness sections</p></div>
+  <div class="explore-grid">${secs.map(s=>`<div class="explore-card" onclick="goTo('${s.id}')"><div class="explore-icon" style="background:${s.bg};"><span style="font-size:24px;line-height:1;">${s.icon}</span></div><p style="font-size:13px;font-weight:500;color:#1E2820;margin:0 0 3px;">${s.label}</p><p style="font-size:11px;color:#7BAE8A;margin:0;line-height:1.4;">${s.sub}</p></div>`).join('')}</div>`;
+},
+
+cycle:()=>{
+  const p=ph();
+  const SYMS=["Bloating","Cramps","Low energy","Headache","Mood swings","Acne","Cravings","Spotting","Brain fog","Fatigue"];
+  const phases=["menstrual","follicular","ovulation","luteal"];
+  const phBg={menstrual:"#FBEAF0",follicular:"#EEF5F1",ovulation:"#FDF6EF",luteal:"#FAF3EE"};
+  const phC={menstrual:"#C4527A",follicular:"#4A7C59",ovulation:"#D4956A",luteal:"#5C3D2A"};
+  const periodDates=state.periodLog.filter(e=>e.type==="start").map(e=>e.date).slice(-3);
+  return`
+  <div class="screen-header"><p class="screen-title">My cycle</p><p class="screen-sub">${profile.pcos?"PCOS mode · irregular cycle":"28-day cycle"}</p></div>
+  <div class="ring-wrap">
+    <div style="position:relative;width:124px;height:124px;">
+      ${ring(Math.round((state.cycleDay/28)*100),124,10,p.color,p.bg)}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span style="font-size:22px;font-weight:500;color:${p.color};font-family:Georgia,serif;">Day ${state.cycleDay}</span>
+        <span style="font-size:11px;color:${p.color};opacity:0.8;">of 28</span>
+      </div>
+    </div>
+  </div>
+  <div style="text-align:center;padding:9px 16px 13px;">
+    <p style="font-family:Georgia,serif;font-size:15px;color:${p.color};margin:0 0 2px;">${p.label} phase</p>
+    <p style="font-size:12px;color:#7BAE8A;margin:0;">${p.days} · ${p.energy} energy</p>
+  </div>
+
+  <span class="sec-head">Log your period</span>
+  <div style="padding:0 16px 13px;">
+    <button class="period-btn" style="background:#FDF0F4;color:#C4527A;border:1px solid #EDB8CA;" onclick="logPeriod('start')">
+      <span style="font-size:16px;line-height:1;display:inline-block;">💧</span> Period started today
+    </button>
+    <button class="period-btn" style="background:#EEF5F1;color:#4A7C59;border:1px solid #7BAE8A;" onclick="logPeriod('end')">
+      <span style="font-size:16px;line-height:1;display:inline-block;">✓</span> Period ended today
+    </button>
+    ${periodDates.length>0?`<p style="font-size:11px;color:#7BAE8A;margin:6px 0 0;">Recent starts: ${periodDates.slice().reverse().map(d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})).join(" · ")}</p>`:""}
+  </div>
+
+  <span class="sec-head">Update cycle day</span>
+  <div style="padding:0 16px 13px;display:flex;gap:10px;align-items:center;">
+    <input type="number" id="cycle-day-input" value="${state.cycleDay}" min="1" max="60" style="width:80px;text-align:center;"/>
+    <span style="font-size:12px;color:#7BAE8A;">day of cycle</span>
+    <button onclick="updateCycleDay()" class="btn-green">Update</button>
+  </div>
+
+  <span class="sec-head">Phases</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 16px 13px;">
+    ${phases.map(pp=>{const pd=PHASES[pp];return`<div style="background:${phBg[pp]};border-radius:10px;padding:9px 12px;border:${pp===state.phase?`1.5px solid ${phC[pp]}`:'0.5px solid transparent'};cursor:pointer;" onclick="setPhase('${pp}')"><p style="font-size:12px;font-weight:500;color:${phC[pp]};margin:0 0 2px;">${pd.label}</p><p style="font-size:11px;color:${phC[pp]};opacity:0.75;margin:0;">${pd.days}</p></div>`;}).join('')}
+  </div>
+
+  <span class="sec-head">Today's symptoms</span>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 13px;">
+    ${SYMS.map(s=>`<span class="chip ${state.symptoms.includes(s)?'active':''}" onclick="toggleSymptom('${s}')">${s}</span>`).join('')}
+  </div>
+
+  <div class="insight-card" style="background:${p.bg};border:0.5px solid ${p.border};">
+    <p style="font-size:11px;font-weight:500;color:${p.color};margin:0 0 3px;">Phase wisdom</p>
+    <p style="font-size:12px;color:${p.color};margin:0;line-height:1.6;">${p.cycleNote}</p>
+  </div>
+  ${profile.pcos?`<div class="insight-card" style="background:#FBEAF0;border:0.5px solid #F4C0D1;">
+    <div style="display:flex;gap:7px;align-items:center;margin-bottom:4px;"><span style="font-size:14px;line-height:1;display:inline-block;">🧬</span><p style="font-size:11px;font-weight:500;color:#C4527A;margin:0;">PCOS tip</p></div>
+    <p style="font-size:12px;color:#72243E;margin:0;line-height:1.6;">${p.pcosTip}</p>
+  </div>`:""}
+  <div style="height:8px;"></div>`;
+},
+
+nourish:()=>{
+  const p=ph();const g=goal();const e=totalEaten();const pct=Math.round((e/g)*100);
+  const SUPS=profile.supplements||[];
+  return`
+  <div class="screen-header"><p class="screen-title">Nourish</p><p class="screen-sub">${bmr()?"Personalised to your body":"Eating with your cycle"}</p></div>
+  <div class="ring-wrap">
+    <div style="position:relative;width:120px;height:120px;">
+      ${ring(pct,120,9,"#D4956A","#EBC49F")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span style="font-size:20px;font-weight:500;color:#5C3D2A;font-family:Georgia,serif;">${e.toLocaleString()}</span>
+        <span style="font-size:11px;color:#D4956A;">of ${g.toLocaleString()}</span>
+      </div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-box"><p class="stat-label">Remaining</p><p class="stat-val">${Math.max(g-e,0)} kcal</p></div>
+    <div class="stat-box"><p class="stat-label">${bmr()?"BMR base":"Cycle bonus"}</p><p class="stat-val">${bmr()?`${bmr()} kcal`:`+${p.calBonus} kcal`}</p></div>
+  </div>
+  ${!bmr()?`<div style="margin:9px 16px 0;background:#F7DDE7;border-radius:9px;padding:9px 12px;border:0.5px solid #EDB8CA;"><p style="font-size:12px;color:#C4527A;margin:0;">Add your stats in Me → Profile for a personalised calorie goal.</p></div>`:""}
+
+  <span class="sec-head">Meals</span>
+  <div style="padding:0 16px 11px;">
+    ${["breakfast","lunch","dinner"].map(id=>{const m=state.meals[id];const labels={breakfast:"Breakfast",lunch:"Lunch",dinner:"Dinner"};const emojis={breakfast:"🌿",lunch:"🥗",dinner:"🍃"};return`
+    <div style="padding:9px 0;border-top:0.5px solid #EEE5DE;">
+      ${m?`<div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;border-radius:10px;background:#FDF6EF;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;">${emojis[id]}</div>
+        <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:#1E2820;margin:0 0 1px;">${labels[id]}</p><p style="font-size:11px;color:#7BAE8A;margin:0;">${m.name}</p></div>
+        <span style="font-size:13px;font-weight:500;color:#5C3D2A;">${m.kcal}</span>
+        <button onclick="clearMeal('${id}')" style="background:none;border:none;color:#EDB8CA;font-size:16px;cursor:pointer;">×</button>
+      </div>`:`<div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;border-radius:10px;background:#F5F0EB;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;opacity:0.5;">${emojis[id]}</div>
+        <div style="flex:1;"><p style="font-size:13px;color:#7BAE8A;margin:0;">${labels[id]}</p></div>
+        <button onclick="openLogMeal('${id}')" class="btn-sm">Log</button>
+      </div>`}
+    </div>`;}).join('')}
+  </div>
+  <div id="meal-log-form" style="display:none;margin:0 16px 11px;background:#EEF5F1;border-radius:12px;padding:12px;border:0.5px solid #7BAE8A;">
+    <p style="font-size:12px;font-weight:500;color:#2D5C3F;margin:0 0 8px;" id="meal-form-title">Log meal</p>
+    <input type="text" id="meal-name-input" placeholder="What did you eat?" style="margin-bottom:7px;"/>
+    <div style="display:flex;gap:8px;margin-bottom:7px;">
+      <input type="number" id="meal-kcal-input" placeholder="Calories (kcal)" style="flex:1;"/>
+    </div>
+    <div style="display:flex;gap:7px;">
+      <button onclick="saveMeal()" class="btn-primary" style="flex:1;">Save</button>
+      <button onclick="document.getElementById('meal-log-form').style.display='none'" style="background:#F5EEE8;border:none;border-radius:99px;padding:10px 16px;font-size:13px;cursor:pointer;flex:1;">Cancel</button>
+    </div>
+  </div>
+
+  <span class="sec-head">Water · 8 glasses goal</span>
+  <div class="glass-grid">
+    ${[...Array(8)].map((_,i)=>`<button class="glass-btn" onclick="toggleGlass(${i})" aria-label="Glass ${i+1}">
+      <svg viewBox="0 0 36 52" width="36" height="48">
+        <path d="M5 4L8 48L28 48L31 4Z" fill="none" stroke="${i<state.water?'#85B7EB':'#D3D1C7'}" stroke-width="1.5" stroke-linejoin="round"/>
+        <clipPath id="wc${i}"><path d="M6 5L9 47L27 47L30 5Z"/></clipPath>
+        <rect x="5" y="${i<state.water?5:47}" width="26" height="${i<state.water?42:0}" fill="#378ADD" clip-path="url(#wc${i})" style="transition:all 0.25s;"/>
+      </svg>
+    </button>`).join('')}
+  </div>
+  <p style="font-size:12px;color:#7BAE8A;text-align:center;margin:0 0 11px;">${state.water}/8 glasses · ${(state.water*0.25).toFixed(2).replace(/\.?0+$/,"")}L${state.water>=8?" · Goal reached!":` · ${8-state.water} to go`}</p>
+
+  <span class="sec-head">Supplements</span>
+  <div style="padding:0 16px 11px;">
+    ${SUPS.map((s,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:${i===0?'none':'0.5px solid #EEE5DE'};">
+      <div class="check-circle ${state.supplementsDone?'done':''}" onclick="toggleSupplements()" style="cursor:pointer;"></div>
+      <span style="font-size:13px;color:${state.supplementsDone?'#7BAE8A':'#1E2820'};text-decoration:${state.supplementsDone?'line-through':'none'};">${s}</span>
+    </div>`).join('')}
+  </div>
+
+  <span class="sec-head">Eat for your phase</span>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px;">${p.foods.map(f=>`<span style="font-size:11px;padding:5px 11px;border-radius:99px;background:#FDF6EF;color:#5C3D2A;border:0.5px solid #EBC49F;">${f}</span>`).join('')}</div>
+  <div class="insight-card" style="background:#FDF6EF;border:0.5px solid #EBC49F;">
+    <p style="font-size:11px;font-weight:500;color:#5C3D2A;margin:0 0 3px;">What your body needs</p>
+    <p style="font-size:12px;color:#5C3D2A;margin:0;line-height:1.6;">${p.foodNote}</p>
+  </div>
+  <div style="height:8px;"></div>`;
+},
+
+move:()=>{
+  const p=ph();const steps=7241;const goal=10000;const pct=Math.round((steps/goal)*100);
+  const week=[55,82,100,45,72,20,0];const wl=["M","T","W","T","F","S","S"];
+  const ti=(new Date().getDay()||7)-1;
+  return`
+  <div class="screen-header"><p class="screen-title">Move</p><p class="screen-sub">Steps · workouts · energy</p></div>
+  <div class="ring-wrap">
+    <div style="position:relative;width:120px;height:120px;">
+      ${ring(pct,120,9,"#4A7C59","#B8D4BF")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span style="font-size:21px;font-weight:500;color:#2D5C3F;font-family:Georgia,serif;">${steps.toLocaleString()}</span>
+        <span style="font-size:11px;color:#4A7C59;">of ${goal.toLocaleString()}</span>
+      </div>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:12px;color:#7BAE8A;margin:6px 0 0;">${(goal-steps).toLocaleString()} to go · ~${Math.round((goal-steps)/100)} min walk</p>
+  <span class="sec-head">This week</span>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;height:60px;gap:4px;padding:0 16px 13px;">
+    ${week.map((p,i)=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;">
+      <div style="width:100%;height:${p}%;background:${i===ti?'#E08CAA':(p>=100?'#4A7C59':'#B8D4BF')};border-radius:4px 4px 0 0;${i===ti?'border:1.5px solid #C4527A;':''}"></div>
+      <span style="font-size:10px;color:${i===ti?'#C4527A':'#7BAE8A'};font-weight:${i===ti?500:400};">${wl[i]}</span>
+    </div>`).join('')}
+  </div>
+  <span class="sec-head">Today's workout</span>
+  <div style="padding:0 16px 13px;">
+    ${state.workoutDone?`<div style="background:#EEF5F1;border-radius:12px;padding:11px 13px;border:0.5px solid #7BAE8A;display:flex;align-items:center;gap:12px;">
+      <div style="width:38px;height:38px;border-radius:10px;background:#2D5C3F;display:flex;align-items:center;justify-content:center;"><span style="font-size:19px;line-height:1;display:inline-block;">🏃</span></div>
+      <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:#1E2820;margin:0 0 1px;">Workout logged</p><p style="font-size:11px;color:#7BAE8A;margin:0;">Photo saved</p></div>
+      <span style="font-size:17px;line-height:1;display:inline-block;">📷</span>
+    </div>`:`<div style="border-radius:12px;padding:11px 13px;border:1.5px dashed #EDB8CA;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="logWorkout()">
+      <div style="width:38px;height:38px;border-radius:10px;background:#F7DDE7;display:flex;align-items:center;justify-content:center;"><span style="font-size:19px;line-height:1;display:inline-block;">＋</span></div>
+      <p style="font-size:13px;color:#E08CAA;margin:0;">Log workout + photo</p>
+    </div>`}
+  </div>
+  <div class="insight-card" style="background:#EEF5F1;border:0.5px solid #7BAE8A;">
+    <p style="font-size:11px;font-weight:500;color:#4A7C59;margin:0 0 3px;">Movement for your phase</p>
+    <p style="font-size:12px;color:#2D5C3F;margin:0;line-height:1.55;">${p.moveNote}</p>
+  </div>
+  <div style="height:8px;"></div>`;
+},
+
+skincare:()=>{
+  const am=profile.skincareAM;const pm=profile.skincarePM;
+  const amD=profile.skinAMDone||[];const pmD=profile.skinPMDone||[];
+  return`
+  <div class="screen-header" style="display:flex;align-items:center;justify-content:space-between;flex-direction:row;padding:13px 16px 12px;">
+    <div><p class="screen-title">Skincare</p><p class="screen-sub">AM · PM · fully yours to edit</p></div>
+    <button onclick="toggleSkincareEdit()" id="skin-edit-btn" style="background:#2D5C3F;border:none;border-radius:99px;padding:6px 14px;font-size:12px;color:#FAF6F0;cursor:pointer;">Edit</button>
+  </div>
+  <span class="sec-head">Morning · ${amD.length}/${am.length} steps</span>
+  <div style="padding:0 16px 13px;" id="am-steps">
+    ${am.map((step,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:${i===0?'none':'0.5px solid #EEE5DE'};">
+      <div class="check-circle ${amD.includes(i)?'done':''}" onclick="toggleSkinStep('am',${i})" style="cursor:pointer;width:20px;height:20px;"></div>
+      <span style="font-size:13px;color:${amD.includes(i)?'#7BAE8A':'#1E2820'};text-decoration:${amD.includes(i)?'line-through':'none'};flex:1;">${step}</span>
+      <span style="font-size:11px;color:#7BAE8A;background:#F5F0EB;padding:2px 7px;border-radius:99px;">step ${i+1}</span>
+      <button class="skin-remove" data-routine="am" data-idx="${i}" onclick="removeSkinStep('am',${i})" style="display:none;background:none;border:none;color:#E24B4A;font-size:16px;cursor:pointer;">×</button>
+    </div>`).join('')}
+    <div id="add-am" style="display:none;display:none;flex;gap:8px;margin-top:8px;">
+      <input type="text" id="new-am-step" placeholder="Add AM step..."/>
+      <button onclick="addSkinStep('am')" class="btn-green">Add</button>
+    </div>
+  </div>
+  <span class="sec-head">Evening · ${pmD.length}/${pm.length} steps</span>
+  <div style="padding:0 16px 13px;" id="pm-steps">
+    ${pm.map((step,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:9px 0;border-top:${i===0?'none':'0.5px solid #EEE5DE'};">
+      <div class="check-circle ${pmD.includes(i)?'done':''}" onclick="toggleSkinStep('pm',${i})" style="cursor:pointer;width:20px;height:20px;"></div>
+      <span style="font-size:13px;color:${pmD.includes(i)?'#7BAE8A':'#1E2820'};text-decoration:${pmD.includes(i)?'line-through':'none'};flex:1;">${step}</span>
+      <span style="font-size:11px;color:#7BAE8A;background:#F5F0EB;padding:2px 7px;border-radius:99px;">step ${i+1}</span>
+      <button class="skin-remove" data-routine="pm" data-idx="${i}" onclick="removeSkinStep('pm',${i})" style="display:none;background:none;border:none;color:#E24B4A;font-size:16px;cursor:pointer;">×</button>
+    </div>`).join('')}
+    <div id="add-pm" style="display:none;gap:8px;margin-top:8px;">
+      <input type="text" id="new-pm-step" placeholder="Add PM step..."/>
+      <button onclick="addSkinStep('pm')" class="btn-green">Add</button>
+    </div>
+  </div>
+  <span class="sec-head">Skin notes</span>
+  <div style="padding:0 16px 16px;">
+    <textarea rows="3" placeholder="How does your skin feel today? Breakouts, dryness, glow..." onchange="updateSkinNote(this.value)">${state.skinNote}</textarea>
+  </div>`;
+},
+
+mood:()=>{
+  const activeTab=window._moodTab||"morning";
+  return`
+  <div class="screen-header"><p class="screen-title">Mood journal</p><p class="screen-sub">Morning intention · Evening reflection</p></div>
+  <div class="tab-bar">
+    <button class="tab ${activeTab==='morning'?'active':''}" onclick="setMoodTab('morning')">Morning</button>
+    <button class="tab ${activeTab==='evening'?'active':''}" onclick="setMoodTab('evening')">Evening</button>
+  </div>
+  ${activeTab==="morning"?`
+  <span class="sec-head">I am grateful for...</span>
+  <div style="padding:0 16px 13px;">
+    <textarea rows="3" placeholder="Something small counts. Sunshine, coffee, a kind message..." style="background:#FDF6EF;border-color:#EBC49F;font-family:Georgia,serif;" onchange="updateGratitude(this.value)">${state.gratitude}</textarea>
+  </div>
+  <span class="sec-head">How are you stepping into today?</span>
+  <div class="mood-grid">
+    ${EMOTIONS.map(em=>`<div class="mood-card" style="background:${em.bg};border-color:${state.morningEmotion===em.id?em.color:'transparent'};" onclick="pickMorningEmotion('${em.id}')">
+      <div class="mood-dot" style="background:${em.dot};"><i class="ti ${em.icon}" style="font-size:13px;color:${em.color};"></i></div>
+      <p style="font-size:11px;color:${em.color};margin:0;font-weight:500;">${em.label}</p>
+    </div>`).join('')}
+  </div>
+  ${state.morningMoodDone?`<div style="margin:0 16px 14px;background:#EEF5F1;border-radius:10px;padding:9px 12px;border:0.5px solid #7BAE8A;"><p style="font-size:12px;color:#2D5C3F;margin:0;font-style:italic;">Morning intention set. Go bloom today.</p></div>`:""}
+  `:`
+  <span class="sec-head">How are you feeling right now?</span>
+  <div class="mood-grid">
+    ${EMOTIONS.map(em=>`<div class="mood-card" style="background:${em.bg};border-color:${state.eveningEmotion===em.id?em.color:'transparent'};" onclick="pickEveningEmotion('${em.id}')">
+      <div class="mood-dot" style="background:${em.dot};"><i class="ti ${em.icon}" style="font-size:13px;color:${em.color};"></i></div>
+      <p style="font-size:11px;color:${em.color};margin:0;font-weight:500;">${em.label}</p>
+    </div>`).join('')}
+  </div>
+  <span class="sec-head">ABC reflection · optional</span>
+  <div style="padding:0 16px 13px;display:flex;flex-direction:column;gap:8px;">
+    <div style="background:#E6F1FB;border:0.5px solid #85B7EB;border-radius:11px;padding:11px 13px;">
+      <span style="font-size:10px;font-weight:600;background:#B5D4F4;color:#042C53;padding:2px 8px;border-radius:99px;display:inline-block;margin-bottom:6px;">A · Activating event</span>
+      <p style="font-size:12px;color:#0C447C;margin:0 0 6px;">What happened today that affected you?</p>
+      <textarea rows="2" style="border-color:#85B7EB;background:rgba(255,255,255,0.6);color:#185FA5;" placeholder="Describe the situation..." onchange="state.abcA=this.value;save()">${state.abcA}</textarea>
+    </div>
+    <div style="background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:11px;padding:11px 13px;">
+      <span style="font-size:10px;font-weight:600;background:#CECBF6;color:#26215C;padding:2px 8px;border-radius:99px;display:inline-block;margin-bottom:6px;">B · Belief</span>
+      <p style="font-size:12px;color:#3C3489;margin:0 0 6px;">What did you immediately tell yourself?</p>
+      <textarea rows="2" style="border-color:#AFA9EC;background:rgba(255,255,255,0.6);color:#534AB7;" placeholder="Your immediate thought..." onchange="state.abcB=this.value;save()">${state.abcB}</textarea>
+    </div>
+    <div style="background:#FDF0F4;border:0.5px solid #EDB8CA;border-radius:11px;padding:11px 13px;">
+      <span style="font-size:10px;font-weight:600;background:#F4C0D1;color:#4B1528;padding:2px 8px;border-radius:99px;display:inline-block;margin-bottom:6px;">C · Consequence</span>
+      <p style="font-size:12px;color:#72243E;margin:0 0 7px;">Name the emotion + rate its intensity</p>
+      <input type="text" placeholder="Emotion name..." style="margin-bottom:8px;border-color:#EDB8CA;background:rgba(255,255,255,0.6);color:#C4527A;" value="${state.abcC}" oninput="state.abcC=this.value;save()"/>
+      <p style="font-size:11px;color:#993556;font-weight:500;margin:0 0 6px;">Intensity 1–10</p>
+      <div class="intensity-dots" style="margin-bottom:8px;">
+        ${[1,2,3,4,5,6,7,8,9,10].map(n=>`<div class="int-dot ${n<=state.abcIntensity?'active':''}" onclick="setIntensity(${n})">${n}</div>`).join('')}
+      </div>
+      <input type="text" placeholder="Body sensations (e.g. chest tight...)" style="border-color:#EDB8CA;background:rgba(255,255,255,0.6);color:#C4527A;" value="${state.abcBody}" oninput="state.abcBody=this.value;save()"/>
+    </div>
+  </div>
+  ${profile.pcos&&state.eveningEmotion&&["anxious","sad","frustrated","tired"].includes(state.eveningEmotion)?`<div style="margin:0 16px 12px;background:#EEF5F1;border-radius:12px;padding:11px 13px;border:0.5px solid #7BAE8A;"><p style="font-size:12px;color:#2D5C3F;margin:0;line-height:1.65;font-style:italic;">Your ${state.eveningEmotion} feeling may be partly biological — insulin resistance directly affects mood-regulating brain regions. That thought "I'm not good enough" is a belief, not a fact.</p></div>`:""}
+  `}`;
+},
+
+sleep:()=>{
+  const hours=state.bedtime&&state.waketime?calcSleepHours():null;
+  const recent=state.sleepLog||[];const avg=recent.length?parseFloat((recent.reduce((s,e)=>s+e.hours,0)/recent.length).toFixed(1)):null;
+  const pct=hours?Math.min(Math.round((hours/9)*100),100):0;
+  return`
+  <div class="screen-header"><p class="screen-title">Sleep</p><p class="screen-sub">Quality sleep supports insulin sensitivity</p></div>
+  <div class="ring-wrap">
+    <div style="position:relative;width:120px;height:120px;">
+      ${ring(pct,120,9,"#378ADD","#B5D4F4")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span style="font-size:22px;font-weight:500;color:#0C447C;font-family:Georgia,serif;">${hours||"—"}</span>
+        <span style="font-size:11px;color:#185FA5;">hours</span>
+      </div>
+    </div>
+  </div>
+  <span class="sec-head">Log tonight</span>
+  <div style="padding:0 16px 13px;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div><p style="font-size:11px;color:#7BAE8A;margin:0 0 5px;font-weight:500;">Bedtime</p><input type="time" value="${state.bedtime}" onchange="state.bedtime=this.value;save();goTo('sleep')"/></div>
+    <div><p style="font-size:11px;color:#7BAE8A;margin:0 0 5px;font-weight:500;">Wake time</p><input type="time" value="${state.waketime}" onchange="state.waketime=this.value;save();goTo('sleep')"/></div>
+  </div>
+  <div style="padding:0 16px 13px;">
+    <button onclick="logSleep()" class="btn-primary">Save sleep log</button>
+    ${hours?`<p style="font-size:12px;color:${hours>=7?'#4A7C59':'#C4527A'};text-align:center;margin:7px 0 0;">${hours>=8?"Excellent — 8+ hours.":hours>=7?"Good sleep. Keep timing consistent.":hours>=6?"Slightly short. Try winding down 30 min earlier.":"Under 6h worsens insulin resistance."}</p>`:""}
+  </div>
+  ${recent.length>0?`<span class="sec-head">Recent nights</span>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;height:60px;gap:4px;padding:0 16px 13px;">
+    ${recent.map(e=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;">
+      <div style="width:100%;height:${Math.round((e.hours/9)*100)}%;background:${e.hours>=7?'#378ADD':'#EDB8CA'};border-radius:3px 3px 0 0;min-height:3px;"></div>
+      <span style="font-size:9px;color:#7BAE8A;">${e.date.split("/").slice(0,2).join("/")}</span>
+    </div>`).join('')}
+  </div>
+  ${avg?`<div style="margin:0 16px 13px;background:#E6F1FB;border-radius:10px;padding:9px 12px;border:0.5px solid #B5D4F4;"><p style="font-size:12px;color:#0C447C;margin:0;">Average: <strong>${avg}h</strong> · ${avg>=7?"On track.":"Try adding 30 min by moving bedtime earlier."}</p></div>`:""}`:""} `;
+},
+
+meditation:()=>{
+  const activeTab=window._medTab||"timer";
+  const recentLog=state.meditationLog||[];
+  const weekMins=recentLog.slice(-7).reduce((s,e)=>s+e.mins,0);
+  const dur=window._medDur||10;
+  return`
+  <div class="screen-header"><p class="screen-title">Meditation</p><p class="screen-sub">Be still. You're already enough.</p></div>
+  <div class="tab-bar">
+    <button class="tab ${activeTab==='timer'?'active':''}" onclick="setMedTab('timer')">Timer</button>
+    <button class="tab ${activeTab==='breathing'?'active':''}" onclick="setMedTab('breathing')">Breathing</button>
+  </div>
+  ${activeTab==="timer"?`
+  <div style="padding:16px 16px 0;display:flex;justify-content:center;">
+    <div style="position:relative;width:136px;height:136px;" id="med-ring-wrap">
+      ${ring(0,136,10,"#4A7C59","#EEF5F1")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span id="timer-display" style="font-size:30px;font-weight:400;color:#1C3D2E;font-family:Georgia,serif;">${dur}:00</span>
+        <span style="font-size:11px;color:#7BAE8A;">remaining</span>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:10px;padding:14px 16px 0;">
+    <button id="play-btn" onclick="toggleTimer()" style="width:50px;height:50px;border-radius:50%;background:#1C3D2E;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:21px;line-height:1;display:inline-block;">▶</span>
+    </button>
+    <button onclick="resetTimer()" style="width:50px;height:50px;border-radius:50%;background:#F5EEE8;border:0.5px solid #EEE5DE;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:19px;line-height:1;display:inline-block;">↺</span>
+    </button>
+  </div>
+  <span class="sec-head">Duration</span>
+  <div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 16px 9px;">
+    ${[5,10,15,20,30,60].map(p=>`<button onclick="setTimerDur(${p})" style="font-size:12px;padding:6px 13px;border-radius:99px;background:${window._medDur===p?'#EEF5F1':'#FAF6F0'};border:0.5px solid ${window._medDur===p?'#4A7C59':'#EEE5DE'};color:${window._medDur===p?'#4A7C59':'#7BAE8A'};cursor:pointer;font-weight:${window._medDur===p?500:400};">${p} min</button>`).join('')}
+  </div>
+  <div style="display:flex;gap:8px;padding:0 16px 13px;align-items:center;">
+    <input type="number" id="custom-dur" placeholder="Custom minutes..." style="flex:1;"/>
+    <button onclick="setCustomDur()" class="btn-green">Set</button>
+  </div>
+  <div class="stat-grid" style="margin-bottom:13px;">
+    <div class="stat-box"><p class="stat-label">This week</p><p class="stat-val">${weekMins} min</p></div>
+    <div class="stat-box"><p class="stat-label">Sessions</p><p class="stat-val">${recentLog.length}</p></div>
+  </div>
+  `:`
+  <span class="sec-head">Choose a pattern</span>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 16px 13px;">
+    <div onclick="window._breathType='478';goTo('meditation')" style="background:#EEF5F1;border-radius:11px;padding:11px 12px;cursor:pointer;border:${(window._breathType||'478')==='478'?'1.5px solid #4A7C59':'0.5px solid transparent'};">
+      <p style="font-size:12px;font-weight:500;color:#1C3D2E;margin:0 0 3px;">4-7-8 · Calm</p>
+      <p style="font-size:11px;color:#7BAE8A;margin:0;line-height:1.4;">Lowers cortisol fast. Ideal for PCOS anxiety.</p>
+    </div>
+    <div onclick="window._breathType='box';goTo('meditation')" style="background:#EEF5F1;border-radius:11px;padding:11px 12px;cursor:pointer;border:${window._breathType==='box'?'1.5px solid #4A7C59':'0.5px solid transparent'};">
+      <p style="font-size:12px;font-weight:500;color:#1C3D2E;margin:0 0 3px;">Box · Focus</p>
+      <p style="font-size:11px;color:#7BAE8A;margin:0;line-height:1.4;">Equal 4-4-4-4. Calms before stressful situations.</p>
+    </div>
+  </div>
+  <div style="padding:0 16px 16px;text-align:center;">
+    <div style="position:relative;width:140px;height:140px;margin:0 auto 14px;">
+      <svg width="140" height="140"><circle cx="70" cy="70" r="60" fill="none" stroke="#EEF5F1" stroke-width="8"/><circle id="breath-ring" cx="70" cy="70" r="60" fill="none" stroke="#4A7C59" stroke-width="8" stroke-dasharray="${(2*Math.PI*60).toFixed(1)}" stroke-dashoffset="${(2*Math.PI*60).toFixed(1)}" stroke-linecap="round" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1s linear;"/></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span id="breath-label" style="font-family:Georgia,serif;font-size:17px;color:#1C3D2E;">Ready</span>
+        <span id="breath-sub" style="font-size:12px;color:#7BAE8A;">tap below</span>
+      </div>
+    </div>
+    <button id="breath-btn" onclick="toggleBreath()" style="background:#1C3D2E;border:none;border-radius:99px;padding:11px 28px;font-size:13px;color:#FAF6F0;cursor:pointer;font-family:Georgia,serif;">Start</button>
+  </div>
+  `}`;
+},
+
+calendar:()=>{
+  const phBg={menstrual:"#FBEAF0",follicular:"#EEF5F1",ovulation:"#FDF6EF",luteal:"#FAF3EE"};
+  const phC={menstrual:"#C4527A",follicular:"#4A7C59",ovulation:"#D4956A",luteal:"#5C3D2A"};
+  const wD=[];const sD=[];
+  const selDay=window._calSel||8;
+  const selPh=phaseForDay(selDay);const selPhD=PHASES[selPh];
+  const appts=state.appointments||[];
+  const periodStarts=(state.periodLog||[]).filter(e=>e.type==="start").map(e=>new Date(e.date).getDate());
+  const now=new Date();const calYear=now.getFullYear();const calMonth=now.getMonth();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const firstDay=(new Date(calYear,calMonth,1).getDay()||7)-1; // Mon=0
+  const todayDate=now.getDate();
+  const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  // set title
+  setTimeout(()=>{const t=document.getElementById("cal-month-title");if(t)t.textContent=monthNames[calMonth]+" "+calYear;},0);
+  const grid=[];for(let i=0;i<firstDay;i++)grid.push(-1);for(let d=1;d<=daysInMonth;d++)grid.push(d);while(grid.length%7!==0)grid.push(0);
+  return`
+  <div class="screen-header"><p class="screen-title" id="cal-month-title"></p><p class="screen-sub">Cycle · period · appointments</p></div>
+  <div class="cal-grid">
+    ${["M","T","W","T","F","S","S"].map(d=>`<div style="text-align:center;font-size:10px;color:#7BAE8A;font-weight:500;padding-bottom:4px;">${d}</div>`).join('')}
+    ${grid.map((d,i)=>{
+      if(d<=0)return`<div></div>`;
+      const dp=phaseForDay(d);const isSel=d===selDay;const future=d>todayDate;
+      const isPeriodDay=periodStarts.includes(d);
+      return`<div class="cal-day ${isSel?'selected':''} ${d===8?'today':''}" style="background:${phBg[dp]};opacity:${future?0.35:1};color:${phC[dp]};" onclick="selectCalDay(${d})">
+        <span>${d}</span>
+        ${isPeriodDay?`<div class="period-dot"></div>`:(!future?`<div style="display:flex;gap:2px;">${wD.includes(d)?`<div class="cal-dot" style="background:#4A7C59;"></div>`:''}${sD.includes(d)?`<div class="cal-dot" style="background:#D4956A;"></div>`:''}</div>`:'<div style="height:6px;"></div>')}
+      </div>`;
+    }).join('')}
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;padding:7px 10px 10px;border-bottom:0.5px solid #EEE5DE;">
+    ${[["#FBEAF0","#C4527A","Menstrual"],["#EEF5F1","#4A7C59","Follicular"],["#FDF6EF","#D4956A","Ovulation"],["#FAF3EE","#5C3D2A","Luteal"]].map(([bg,c,l])=>`<div style="display:flex;align-items:center;gap:4px;"><div style="width:10px;height:10px;border-radius:3px;background:${bg};border:0.5px solid ${c};"></div><span style="font-size:10px;color:#7BAE8A;">${l}</span></div>`).join('')}
+    <div style="display:flex;align-items:center;gap:4px;"><div style="width:8px;height:8px;border-radius:50%;background:#C4527A;"></div><span style="font-size:10px;color:#7BAE8A;">Period</span></div>
+    <div style="display:flex;align-items:center;gap:4px;"><div style="width:6px;height:6px;border-radius:50%;background:#4A7C59;"></div><span style="font-size:10px;color:#7BAE8A;">Workout</span></div>
+  </div>
+  <div style="padding:11px 14px 0;">
+    <p style="font-size:11px;color:#7BAE8A;text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin:0 0 8px;">${new Date().toLocaleDateString("en-GB",{month:"long"})} ${selDay}${selDay===new Date().getDate()?" · today":""}</p>
+    <div style="background:${selPhD.bg};border-radius:12px;padding:11px 13px;border:0.5px solid ${selPhD.border};margin-bottom:9px;">
+      <div style="display:flex;gap:7px;align-items:center;margin-bottom:5px;"><span style="font-size:13px;line-height:1;display:inline-block;">🩷</span><span style="font-size:13px;font-weight:500;color:${selPhD.color};">${selPhD.label} phase</span></div>
+      ${wD.includes(selDay)?`<div style="display:flex;gap:7px;align-items:center;margin-bottom:3px;"><span style="font-size:13px;line-height:1;display:inline-block;">🏃</span><span style="font-size:12px;color:#2D5C3F;">Workout logged</span></div>`:""}
+      ${sD.includes(selDay)?`<div style="display:flex;gap:7px;align-items:center;margin-bottom:3px;"><span style="font-size:13px;line-height:1;display:inline-block;">📈</span><span style="font-size:12px;color:#5C3D2A;">Step goal reached</span></div>`:""}
+      ${selDay===8&&state.symptoms.length>0?`<div style="display:flex;gap:7px;align-items:flex-start;"><span style="font-size:13px;line-height:1;display:inline-block;">📝</span><span style="font-size:12px;color:#C4527A;">${state.symptoms.join(", ")}</span></div>`:""}
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <p style="font-size:11px;color:#7BAE8A;text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin:0;">Appointments</p>
+      <button onclick="toggleAddAppt()" style="background:#2D5C3F;border:none;border-radius:99px;padding:5px 12px;font-size:11px;color:#FAF6F0;cursor:pointer;">+ Add</button>
+    </div>
+    <div id="appt-form" style="display:none;background:#EEF5F1;border-radius:12px;padding:12px 13px;border:0.5px solid #7BAE8A;margin-bottom:9px;">
+      <input type="text" id="appt-name" placeholder="Appointment name" style="margin-bottom:7px;"/>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
+        <input type="date" id="appt-date"/>
+        <input type="time" id="appt-time"/>
+      </div>
+      <button onclick="saveAppt()" class="btn-primary">Save</button>
+    </div>
+    ${appts.length>0?appts.map(a=>`<div style="background:#FAF6F0;border-radius:10px;padding:9px 12px;border:0.5px solid #EEE5DE;display:flex;align-items:center;gap:10px;margin-bottom:7px;">
+      <div style="width:32px;height:32px;border-radius:8px;background:#F7DDE7;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="font-size:15px;line-height:1;display:inline-block;">📅</span></div>
+      <div style="flex:1;"><p style="font-size:13px;font-weight:500;color:#1E2820;margin:0 0 1px;">${a.name}</p><p style="font-size:11px;color:#7BAE8A;margin:0;">${a.date}${a.time?" · "+a.time:""}</p></div>
+    </div>`).join(''):`<div style="background:#EEF5F1;border-radius:10px;padding:9px 12px;border:0.5px solid #7BAE8A;"><p style="font-size:12px;color:#2D5C3F;margin:0;">Add wellness appointments — gynaecologist, therapist, massage. Tap + Add above.</p></div>`}
+  </div>
+  <div style="height:14px;"></div>`;
+},
+
+me:()=>{
+  const activeTab=window._meTab||"weight";
+  const wLog=state.weightLog||[];
+  const age=getAge();const h=parseFloat(profile.height)||0;const w=parseFloat(profile.weight)||0;
+  const b=bmr();const bmiVal=h&&w?(w/((h/100)**2)).toFixed(1):null;
+  const ideal=parseFloat(profile.idealWeight)||0;
+  const diff=w&&ideal?parseFloat((w-ideal).toFixed(1)):null;
+  const daysToGoal=diff&&diff>0?Math.round(diff/0.3*7):null;
+  const habits=["Meditation","Water goal","AM skincare","PM skincare","Morning mood","Evening mood","Steps"];
+  const streaks=[state.meditationDone?3:2,state.water>=8?4:3,state.amSkincareDone?7:6,state.pmSkincareDone?5:4,state.morningMoodDone?4:3,state.eveningMoodDone?2:1,state.stepsDone?4:3];
+  return`
+  <div class="screen-header"><p class="screen-title">Me</p><p class="screen-sub">Weight · streaks · profile</p></div>
+  <div class="tab-bar">
+    <button class="tab ${activeTab==='weight'?'active':''}" onclick="setMeTab('weight')">Weight</button>
+    <button class="tab ${activeTab==='streaks'?'active':''}" onclick="setMeTab('streaks')">Streaks</button>
+    <button class="tab ${activeTab==='profile'?'active':''}" onclick="setMeTab('profile')">Profile</button>
+  </div>
+  ${activeTab==="weight"?`
+  <div class="ring-wrap">
+    <div style="position:relative;width:120px;height:120px;">
+      ${ring(ideal&&w?Math.max(0,Math.min(100,100-Math.round((Math.max(w-ideal,0))/(w*0.2)*100))):0,120,9,"#4A7C59","#B8D4BF")}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+        <span style="font-size:21px;font-weight:500;color:#2D5C3F;font-family:Georgia,serif;">${w||"—"}</span>
+        <span style="font-size:11px;color:#4A7C59;">kg</span>
+      </div>
+    </div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-box"><p class="stat-label">Goal weight</p><p class="stat-val">${profile.idealWeight||"—"} kg</p></div>
+    <div class="stat-box"><p class="stat-label">To go</p><p class="stat-val" style="color:${diff&&diff>0?'#C4527A':'#4A7C59'};">${diff!==null?(diff>0?`${diff} kg`:diff<0?"Achieved!":"At goal!"):"—"}</p></div>
+  </div>
+  ${daysToGoal?`<div style="margin:9px 16px 0;background:#EEF5F1;border-radius:10px;padding:9px 12px;border:0.5px solid #7BAE8A;"><p style="font-size:12px;color:#2D5C3F;margin:0;">At 0.3 kg/week — goal in approx. <strong>${daysToGoal} days</strong> (${Math.round(daysToGoal/7)} weeks).</p></div>`:""}
+  <span class="sec-head">Log today's weight</span>
+  <div style="display:flex;gap:8px;padding:0 16px 11px;align-items:center;">
+    <input type="number" id="weight-input" placeholder="e.g. 62.5" step="0.1" style="flex:1;"/>
+    <button onclick="logWeight()" class="btn-green">Log</button>
+  </div>
+  ${wLog.length>1?`<span class="sec-head">Progress chart</span>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;height:64px;gap:4px;padding:0 16px 13px;">
+    ${wLog.slice(-7).map(e=>{const all=wLog.slice(-7).map(x=>x.w);const mn=Math.min(...all);const mx=Math.max(...all);const rng=mx-mn||1;const ht=14+Math.round(((e.w-mn)/rng)*46);return`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;"><div style="width:100%;height:${ht}px;background:#4A7C59;border-radius:3px 3px 0 0;"></div><span style="font-size:9px;color:#7BAE8A;">${e.date.split("/").slice(0,2).join("/")}</span></div>`;}).join('')}
+  </div>`:""}
+  <span class="sec-head">Set ideal weight</span>
+  <div style="display:flex;gap:8px;padding:0 16px 14px;align-items:center;">
+    <input type="number" id="ideal-input" placeholder="Ideal weight (kg)" step="0.1" value="${profile.idealWeight||''}" style="flex:1;background:#FDF6EF;border-color:#EBC49F;"/>
+    <button onclick="setIdealWeight()" style="background:#D4956A;border:none;border-radius:10px;padding:9px 13px;font-size:12px;color:#FAF6F0;cursor:pointer;">Set goal</button>
+  </div>
+  `:""}
+  ${activeTab==="streaks"?`
+  <span class="sec-head">Your habit streaks</span>
+  <div style="padding:0 16px 13px;display:flex;flex-direction:column;gap:8px;">
+    ${habits.map((name,i)=>`<div style="display:flex;align-items:center;gap:12px;background:#F5F0EB;border-radius:11px;padding:11px 13px;">
+      <div style="flex:1;"><p style="font-size:13px;color:#1E2820;margin:0 0 5px;font-weight:500;">${name}</p>${bar(Math.min(streaks[i]*10,100),"#C4527A","#EEE5DE",5)}</div>
+      <div style="text-align:right;flex-shrink:0;"><p style="font-size:16px;font-weight:500;color:#C4527A;margin:0;font-family:Georgia,serif;">${streaks[i]}</p><p style="font-size:10px;color:#7BAE8A;margin:0;">days</p></div>
+    </div>`).join('')}
+  </div>
+  <div style="margin:0 16px 13px;background:#F7DDE7;border-radius:12px;padding:11px 13px;border:0.5px solid #EDB8CA;">
+    <div style="display:flex;gap:8px;align-items:flex-start;">${lotus(16)}<p style="font-size:12px;color:#72243E;margin:0;line-height:1.65;">You've been consistent all week. That is not small. Your body feels the difference even when you don't see it yet.</p></div>
+  </div>
+  `:""}
+  ${activeTab==="profile"?`
+  <div style="padding:13px 16px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="width:50px;height:50px;border-radius:50%;background:#F7DDE7;border:1.5px solid #EDB8CA;display:flex;align-items:center;justify-content:center;">
+        <span style="font-size:15px;font-weight:600;color:#C4527A;">${profile.name?profile.name.trim().split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2):"?"}</span>
+      </div>
+      <div><p style="font-family:Georgia,serif;font-size:17px;color:#1E2820;margin:0 0 2px;">${profile.name||"Your name"}</p><p style="font-size:12px;color:#7BAE8A;margin:0;">${age?"Age "+age+" · ":""}${profile.birthday?new Date(profile.birthday).toLocaleDateString("en-GB",{day:"numeric",month:"long"}):"Birthday not set"}</p></div>
+    </div>
+    <button onclick="saveProfile()" style="background:#2D5C3F;border:none;border-radius:99px;padding:6px 13px;font-size:12px;color:#FAF6F0;cursor:pointer;">Save</button>
+  </div>
+  <div style="margin:0 16px 11px;background:#F5F0EB;border-radius:13px;padding:12px 14px;">
+    <p style="font-size:11px;color:#7BAE8A;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin:0 0 9px;">Body stats</p>
+    ${[["Name","name","text",""],["Height","height","number","cm"],["Weight","weight","number","kg"],["Ideal weight","idealWeight","number","kg"],["Birthday","birthday","date",""],["Namesday","namesday","date",""]].map(([label,id,type,unit])=>`<div style="display:flex;align-items:center;padding:8px 0;border-bottom:0.5px solid #EEE5DE;">
+      <span style="font-size:12px;color:#7BAE8A;flex:1;">${label}</span>
+      <div style="display:flex;align-items:center;gap:5px;">
+        <input type="${type}" id="p_${id}" value="${profile[id]||''}" style="width:${type==='date'?130:80}px;text-align:right;font-size:13px;padding:5px 9px;border-radius:8px;border:0.5px solid #EDB8CA;background:#FAF6F0;color:#1E2820;outline:none;"/>
+        ${unit?`<span style="font-size:11px;color:#7BAE8A;">${unit}</span>`:""}
+      </div>
+    </div>`).join('')}
+    ${bmiVal?`<div style="display:flex;justify-content:space-between;padding-top:8px;"><span style="font-size:12px;color:#7BAE8A;">BMI</span><span style="font-size:13px;font-weight:500;color:${parseFloat(bmiVal)<25?'#4A7C59':'#D4956A'};">${bmiVal} · ${parseFloat(bmiVal)<18.5?"Underweight":parseFloat(bmiVal)<25?"Healthy":parseFloat(bmiVal)<30?"Overweight":"Obese"}</span></div>`:""}
+    ${b?`<div style="display:flex;justify-content:space-between;padding-top:6px;"><span style="font-size:12px;color:#7BAE8A;">Daily base (BMR)</span><span style="font-size:13px;font-weight:500;color:#4A7C59;">${b.toLocaleString()} kcal</span></div>`:""}
+  </div>
+  <div style="margin:0 16px 11px;background:#F5F0EB;border-radius:13px;padding:12px 14px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;">
+      <p style="font-size:11px;color:#7BAE8A;font-weight:500;text-transform:uppercase;letter-spacing:0.05em;margin:0;">PCOS mode</p>
+      <button class="toggle ${profile.pcos?'on':''}" onclick="togglePcos()" aria-label="Toggle PCOS mode"></button>
+    </div>
+    <p style="font-size:12px;color:#7BAE8A;margin:0;line-height:1.55;">Adapts every section — irregular cycle predictions, insulin-aware food guidance, PCOS AI insights.</p>
+  </div>
+  <div style="height:14px;"></div>
+  `:""}`;
+},
+
+profile:()=>{return screens.me();}
+};
+
+// ── ACTIONS ───────────────────────────────────────────────────────────────────
+function noop(){}
+function toggleTask(id){
+  if(id==="steps")state.stepsDone=!state.stepsDone;
+  else if(id==="workout")state.workoutDone=!state.workoutDone;
+  save();goTo("home");
+}
+function markArticleRead(){state.articleRead=true;save();goTo("home");}
+function toggleSymptom(s){
+  const i=state.symptoms.indexOf(s);
+  if(i>=0)state.symptoms.splice(i,1);else state.symptoms.push(s);
+  state.symptomsDone=state.symptoms.length>0;
+  save();goTo("cycle");
+}
+function logPeriod(type){
+  const today=new Date().toISOString().split("T")[0];
+  state.periodLog=(state.periodLog||[]).filter(e=>e.date!==today);
+  state.periodLog.push({type,date:today});
+  if(type==="start"){state.cycleDay=1;state.phase="menstrual";}
+  save();goTo("cycle");
+}
+function updateCycleDay(){
+  const v=parseInt(document.getElementById("cycle-day-input")?.value);
+  if(v>0&&v<=60){state.cycleDay=v;state.phase=phaseForDay(v);save();goTo("cycle");}
+}
+function setPhase(p){state.phase=p;save();goTo("cycle");}
+function toggleSupplements(){state.supplementsDone=!state.supplementsDone;save();goTo("nourish");}
+let _currentMealId=null;
+function openLogMeal(id){
+  _currentMealId=id;
+  const form=document.getElementById("meal-log-form");
+  const title=document.getElementById("meal-form-title");
+  if(form){form.style.display="block";if(title)title.textContent="Log "+id;}
+  document.getElementById("meal-name-input")?.focus();
+}
+function saveMeal(){
+  const name=document.getElementById("meal-name-input")?.value?.trim();
+  const kcal=parseInt(document.getElementById("meal-kcal-input")?.value)||200;
+  if(!name||!_currentMealId)return;
+  state.meals[_currentMealId]={name,kcal};
+  save();goTo("nourish");
+}
+function clearMeal(id){state.meals[id]=null;save();goTo("nourish");}
+function toggleGlass(i){state.water=i<state.water?i:i+1;save();goTo("nourish");}
+function logWorkout(){state.workoutDone=true;save();goTo("move");}
+function toggleSkinStep(routine,i){
+  const key=routine==="am"?"skinAMDone":"skinPMDone";
+  const arr=profile[key]||[];
+  const idx=arr.indexOf(i);if(idx>=0)arr.splice(idx,1);else arr.push(i);
+  profile[key]=arr;
+  const steps=routine==="am"?profile.skincareAM:profile.skincarePM;
+  if(routine==="am")state.amSkincareDone=arr.length===steps.length;
+  else state.pmSkincareDone=arr.length===steps.length;
+  save();goTo("skincare");
+}
+let _skincareEditing=false;
+function toggleSkincareEdit(){
+  _skincareEditing=!_skincareEditing;
+  document.querySelectorAll(".skin-remove").forEach(el=>el.style.display=_skincareEditing?"block":"none");
+  document.getElementById("add-am").style.display=_skincareEditing?"flex":"none";
+  document.getElementById("add-pm").style.display=_skincareEditing?"flex":"none";
+  document.getElementById("skin-edit-btn").textContent=_skincareEditing?"Done":"Edit";
+  document.getElementById("skin-edit-btn").style.background=_skincareEditing?"#C4527A":"#2D5C3F";
+}
+function addSkinStep(routine){
+  const inputId=routine==="am"?"new-am-step":"new-pm-step";
+  const val=document.getElementById(inputId)?.value?.trim();
+  if(!val)return;
+  if(routine==="am")profile.skincareAM.push(val);
+  else profile.skincarePM.push(val);
+  save();goTo("skincare");
+}
+function removeSkinStep(routine,i){
+  if(routine==="am")profile.skincareAM.splice(i,1);
+  else profile.skincarePM.splice(i,1);
+  save();goTo("skincare");
+}
+function updateSkinNote(v){state.skinNote=v;save();}
+function setMoodTab(t){window._moodTab=t;goTo("mood");}
+function pickMorningEmotion(id){state.morningEmotion=id;state.morningMoodDone=true;save();goTo("mood");}
+function pickEveningEmotion(id){state.eveningEmotion=id;state.eveningMoodDone=true;save();goTo("mood");}
+function updateGratitude(v){state.gratitude=v;state.morningMoodDone=v.length>0||!!state.morningEmotion;save();}
+function setIntensity(n){state.abcIntensity=n;save();goTo("mood");}
+function calcSleepHours(){
+  const[bh,bm]=state.bedtime.split(":").map(Number);const[wh,wm]=state.waketime.split(":").map(Number);
+  let m=(wh*60+wm)-(bh*60+bm);if(m<0)m+=1440;return parseFloat((m/60).toFixed(1));
+}
+function logSleep(){
+  if(!state.bedtime||!state.waketime)return;
+  const h=calcSleepHours();
+  const log=[...(state.sleepLog||[]).slice(-6),{date:new Date().toLocaleDateString(),hours:h}];
+  state.sleepLog=log;state.sleepLogged=true;save();goTo("sleep");
+}
+function setMedTab(t){window._medTab=t;goTo("meditation");}
+let _timerInterval=null;let _timerRunning=false;let _timerRemaining=0;
+function setTimerDur(mins){
+  window._medDur=mins;clearInterval(_timerInterval);_timerRunning=false;_timerRemaining=mins*60;goTo("meditation");
+}
+function setCustomDur(){const n=parseInt(document.getElementById("custom-dur")?.value);if(n>0&&n<=180)setTimerDur(n);}
+function resetTimer(){
+  clearInterval(_timerInterval);_timerRunning=false;
+  const dur=window._medDur||10;_timerRemaining=dur*60;
+  updateTimerDisplay();
+  const btn=document.getElementById("play-btn");if(btn)btn.innerHTML='<span style="font-size:21px;line-height:1;display:inline-block;">▶</span>';
+}
+function updateTimerDisplay(){
+  const mm=Math.floor(_timerRemaining/60);const ss=String(_timerRemaining%60).padStart(2,"0");
+  const disp=document.getElementById("timer-display");if(disp)disp.textContent=`${mm}:${ss}`;
+  const dur=(window._medDur||10)*60;const pct=Math.round(((dur-_timerRemaining)/dur)*100);
+  const wrap=document.getElementById("med-ring-wrap");
+  if(wrap){const r=56;const c=2*Math.PI*r;const off=c*(1-pct/100);const circle=wrap.querySelector("circle:last-child");if(circle){circle.setAttribute("stroke-dashoffset",off.toFixed(1));circle.setAttribute("stroke",_timerRunning?"#4A7C59":"#7BAE8A");}}
+}
+function toggleTimer(){
+  if(_timerRemaining===0){const dur=window._medDur||10;_timerRemaining=dur*60;}
+  _timerRunning=!_timerRunning;
+  const btn=document.getElementById("play-btn");
+  if(btn)btn.innerHTML=_timerRunning?'<span style="font-size:21px;line-height:1;display:inline-block;">⏸</span>':'<span style="font-size:21px;line-height:1;display:inline-block;">▶</span>';
+  if(_timerRunning){
+    _timerInterval=setInterval(()=>{
+      if(_timerRemaining<=0){clearInterval(_timerInterval);_timerRunning=false;
+        const mins=window._medDur||10;const log=[...(state.meditationLog||[]).slice(-6),{date:new Date().toLocaleDateString(),mins}];
+        state.meditationLog=log;state.meditationDone=true;save();
+        const btn=document.getElementById("play-btn");if(btn)btn.innerHTML='<span style="font-size:21px;line-height:1;display:inline-block;">▶</span>';
+        return;}
+      _timerRemaining--;updateTimerDisplay();
+    },1000);
+  } else clearInterval(_timerInterval);
+}
+let _breathInterval=null;let _breathRunning=false;
+function toggleBreath(){
+  if(_breathRunning){clearInterval(_breathInterval);_breathRunning=false;
+    const btn=document.getElementById("breath-btn");if(btn)btn.textContent="Start";if(btn)btn.style.background="#1C3D2E";
+    const lbl=document.getElementById("breath-label");if(lbl)lbl.textContent="Ready";
+    const sub=document.getElementById("breath-sub");if(sub)sub.textContent="tap below";
+    return;}
+  _breathRunning=true;
+  const btn=document.getElementById("breath-btn");if(btn)btn.textContent="Stop";if(btn)btn.style.background="#C4527A";
+  const type=window._breathType||"478";
+  const patterns={"478":[{l:"Inhale",d:4},{l:"Hold",d:7},{l:"Exhale",d:8}],box:[{l:"Inhale",d:4},{l:"Hold",d:4},{l:"Exhale",d:4},{l:"Hold",d:4}]};
+  const phases=patterns[type];let p=0;let t=0;
+  function tick(){
+    const lbl=document.getElementById("breath-label");const sub=document.getElementById("breath-sub");const ring=document.getElementById("breath-ring");
+    if(lbl)lbl.textContent=phases[p].l;if(sub)sub.textContent=`${phases[p].d-t}s`;
+    const pct=t/phases[p].d;const c=2*Math.PI*60;const off=c*(1-pct);if(ring)ring.setAttribute("stroke-dashoffset",off.toFixed(1));
+    t++;if(t>=phases[p].d){t=0;p=(p+1)%phases.length;}
+  }
+  tick();_breathInterval=setInterval(tick,1000);
+}
+function selectCalDay(d){window._calSel=d;goTo("calendar");}
+function toggleAddAppt(){const f=document.getElementById("appt-form");if(f)f.style.display=f.style.display==="none"?"block":"none";}
+function saveAppt(){
+  const name=document.getElementById("appt-name")?.value?.trim();
+  const date=document.getElementById("appt-date")?.value;
+  const time=document.getElementById("appt-time")?.value;
+  if(!name||!date)return;
+  state.appointments=(state.appointments||[]);state.appointments.push({name,date,time,id:Date.now()});
+  save();goTo("calendar");
+}
+function setMeTab(t){window._meTab=t;goTo("me");}
+function logWeight(){
+  const v=parseFloat(document.getElementById("weight-input")?.value);if(!v)return;
+  const log=[...(state.weightLog||[]).slice(-11),{date:new Date().toLocaleDateString(),w:v}];
+  state.weightLog=log;profile.weight=String(v);save();goTo("me");
+}
+function setIdealWeight(){
+  const v=document.getElementById("ideal-input")?.value;if(!v)return;
+  profile.idealWeight=v;save();goTo("me");
+}
+function togglePcos(){profile.pcos=!profile.pcos;save();goTo("me");}
+function saveProfile(){
+  ["name","height","weight","idealWeight","birthday","namesday"].forEach(id=>{
+    const el=document.getElementById("p_"+id);if(el)profile[id]=el.value;
+  });
+  save();updateProfileBtn();goTo("me");
+}
+
+// ── CHAT ──────────────────────────────────────────────────────────────────────
+function openChat(){
+  const overlay=document.getElementById("overlay");overlay.classList.add("open");
+  const p=ph();
+  document.getElementById("phase-strip-text").textContent=`${p.label} phase · ${p.energy} energy${profile.pcos?" · PCOS on":""}`;
+  if(chatHistory.length===0){
+    const greeting=`Hello${profile.name?", "+profile.name:""}. I'm your lótus companion.\n\nYou're in your ${p.label} phase — ${p.text.toLowerCase()} ${state.symptoms.length>0?"You've logged "+state.symptoms.slice(0,2).join(" and ")+" today.":""}\n\nHow are you feeling? I'm here.`;
+    addMessage("assistant",greeting);chatHistory.push({role:"assistant",content:greeting});
+  }
+  const sugg=["How should I eat this week?","I'm feeling low energy","What movement suits my phase?","I'm stressed from studying","Help me understand my PCOS"];
+  const row=document.getElementById("sugg-row");
+  row.innerHTML=sugg.map(s=>`<button onclick="sendSugg('${s}')" style="white-space:nowrap;font-size:11px;padding:5px 11px;border-radius:99px;background:#F7DDE7;color:#C4527A;border:0.5px solid #EDB8CA;cursor:pointer;flex-shrink:0;">${s}</button>`).join('');
+  scrollChat();
+}
+function closeChat(){document.getElementById("overlay").classList.remove("open");}
+function addMessage(role,text){
+  const div=document.createElement("div");div.className=`chat-msg ${role}`;
+  if(role==="assistant"){
+    div.innerHTML=`<div style="width:27px;height:27px;border-radius:50%;background:#F7DDE7;border:0.5px solid #EDB8CA;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">${lotus(15)}</div><div class="bubble ai">${text.replace(/\n/g,"<br>")}</div>`;
+  } else {
+    div.innerHTML=`<div class="bubble user">${text.replace(/\n/g,"<br>")}</div>`;
+  }
+  document.getElementById("chat-messages").appendChild(div);scrollChat();
+}
+function addTyping(){const div=document.createElement("div");div.className="chat-msg";div.id="typing-indicator";div.innerHTML=`<div style="width:27px;height:27px;border-radius:50%;background:#F7DDE7;border:0.5px solid #EDB8CA;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${lotus(15)}</div><div class="bubble ai" style="padding:0;"><div class="typing"><span></span><span></span><span></span></div></div>`;document.getElementById("chat-messages").appendChild(div);scrollChat();}
+function removeTyping(){document.getElementById("typing-indicator")?.remove();}
+function scrollChat(){const m=document.getElementById("chat-messages");if(m)m.scrollTop=m.scrollHeight;}
+function sendSugg(s){document.getElementById("chat-input").value=s;sendChat();}
+async function sendChat(){
+  const input=document.getElementById("chat-input");const msg=input.value.trim();if(!msg)return;
+  input.value="";addMessage("user",msg);chatHistory.push({role:"user",content:msg});addTyping();
+  const p=ph();
+  const sys=`You are Lótus — a warm, wise, feminine holistic wellness companion. Speak like a knowledgeable older sister: nurturing, grounded, never clinical.\n\nUser: ${profile.name||"not set"}, age ${getAge()||"unknown"}, ${profile.height||"?"}cm, ${profile.weight||"?"}kg, PCOS: ${profile.pcos?"yes":"no"}.\nCycle: ${p.label} phase, energy ${p.energy}. Symptoms: ${state.symptoms.join(", ")||"none"}.\nWater: ${state.water}/8. Meditation: ${state.meditationDone}. Sleep: ${state.bedtime||"not logged"}.\nPhase foods: ${p.foods.join(", ")}. Movement: ${p.workout}.\n\nUnder 180 words. Short paragraphs. No bullets unless asked. Validate before guiding. Warm botanical voice.${profile.pcos?" Weave in insulin and hormonal awareness naturally.":""}`;
+  try{
+    const messages=chatHistory.slice(-10).map(m=>({role:m.role,content:m.content}));
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:sys,messages})});
+    const data=await res.json();const reply=data.content?.find(b=>b.type==="text")?.text||"I'm here. Take a breath.";
+    removeTyping();addMessage("assistant",reply);chatHistory.push({role:"assistant",content:reply});
+  }catch(e){removeTyping();addMessage("assistant","Something gentle went wrong. Still here with you.");}
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+load();
+if(!window._medDur)window._medDur=10;
+if(!window._medTab)window._medTab="timer";
+if(!window._moodTab)window._moodTab="morning";
+if(!window._meTab)window._meTab="weight";
+if(!window._breathType)window._breathType="478";
+if(!window._calSel)window._calSel=new Date().getDate();
+goTo("home");
+</script>
+</body>
+</html>
